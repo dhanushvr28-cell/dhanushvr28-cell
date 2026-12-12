@@ -8,6 +8,22 @@
 
 ---
 
+## AI infrastructure & systems
+
+Three projects about the engineering *around* the model: retrieval quality, agent orchestration and serving reliability. All three run offline with zero API keys for tests and CI, and plug into real providers through env vars.
+
+| Project | What it shows | Key result |
+|---|---|---|
+| 🔎 [**Production RAG System**](https://github.com/dhanushvr28-cell/production-rag-system) | Hybrid search (BM25 + vectors) fused with RRF → reranking → cited answers, with a refusal guardrail when retrieval is weak and an eval harness that **gates CI** | Recall@4 / MRR / nDCG = **1.00** on the bundled 12-question set, plus 11 tests |
+| 🕸️ [**Multi-Agent Orchestrator**](https://github.com/dhanushvr28-cell/multi-agent-orchestrator) | No framework: a planner builds a **task DAG**, independent tasks run **in parallel**, workers use tools in a ReAct loop, a critic reviews with bounded revisions; retries, failure isolation, full tracing | Cycle detection, injection-safe AST calculator, 10 tests covering retries and failure isolation |
+| 🛡️ [**LLM Gateway**](https://github.com/dhanushvr28-cell/llm-gateway) | **OpenAI-compatible** proxy over OpenAI/Anthropic/vLLM: latency-, cost- and complexity-based routing, fallback, **circuit breakers**, jittered retries, caching, per-key rate limits, cost tracking, Prometheus metrics | **75% → 100%** success against a provider failing 30% of the time (simulated benchmark) |
+
+`asyncio` `FastAPI` `BM25` `RRF` `circuit breakers` `token bucket` `Prometheus` `GitHub Actions` `Docker`
+
+The three connect: the RAG system and the orchestrator can both send their LLM calls through the gateway (`LLM_BASE_URL=http://localhost:8080/v1`).
+
+---
+
 ## Featured projects
 
 ### 📄 [Document Intelligence RAG](https://github.com/dhanushvr28-cell/document-intelligence-rag)
@@ -43,7 +59,8 @@ End-to-end capstone on a synthetic quick-commerce dataset: data cleaning + SQL a
 
 **ML / LLM:** PyTorch · Hugging Face Transformers · PEFT/LoRA · scikit-learn · sentence-transformers · RAG · tool calling / agents · LLM evaluation
 **Data:** Python · pandas · NumPy · SQL (SQLite) · ChromaDB · BM25
-**Engineering:** FastAPI · Docker · pytest · GitHub Actions · REST APIs
+**Engineering:** FastAPI · asyncio · Docker · pytest · GitHub Actions · REST APIs · Prometheus metrics
+**LLM infrastructure:** model routing & fallback · circuit breakers · rate limiting · response caching · cost tracking · tracing
 
 ---
 
